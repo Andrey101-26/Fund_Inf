@@ -2,7 +2,7 @@
 
 #include <stdio.h>
 
-// Возвращает 1 для палиндрома и 0 в остальных случаях.
+// Сравнение числа с его битами в обратном порядке
 int is_binary_palindrome(int num) {
     int rest = num;
     int reversed = 0;

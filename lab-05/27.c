@@ -4,7 +4,7 @@
 #include <stdio.h>
 #include <string.h>
 
-// Округляет число. Ровно половину округляет от нуля.
+// При дробной части 0.5 округляем от нуля
 float round_by_bits(float num) {
     unsigned int bits;
     memcpy(&bits, &num, sizeof num);
