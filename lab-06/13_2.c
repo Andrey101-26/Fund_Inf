@@ -1,12 +1,10 @@
 // Вариант 13. Умножить элементы верхнего треугольника матрицы
 // на максимальный элемент нижнего. Главная диагональ входит в оба.
-// Для каждой матрицы вводится n, затем n строк по n целых чисел.
 
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 
-// Считывает одну матрицу целиком.
 int read_matrix(int *a, size_t n) {
     for (size_t i = 0; i < n * n; i++) {
         if (scanf("%d", &a[i]) != 1) {
@@ -16,7 +14,7 @@ int read_matrix(int *a, size_t n) {
     return 1;
 }
 
-// Ищет максимум до изменения элементов главной диагонали.
+// Максимум нижнего треугольника
 int lower_max(const int *a, size_t n) {
     int max = a[0];
     for (size_t i = 0; i < n; i++) {
@@ -29,7 +27,6 @@ int lower_max(const int *a, size_t n) {
     return max;
 }
 
-// Произведение двух int может не поместиться в int.
 long long result_element(int value, size_t i, size_t j, int max) {
     if (j >= i) {
         return (long long)value * max;
@@ -54,7 +51,6 @@ int main(void) {
     int status;
 
     while ((status = scanf("%zu", &n)) == 1) {
-        // Проверяем размер до умножения, чтобы избежать переполнения.
         if (n == 0 || n > SIZE_MAX / sizeof(int) / n) {
             return 1;
         }
