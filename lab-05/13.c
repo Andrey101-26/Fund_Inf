@@ -2,26 +2,26 @@
 
 #include <stdio.h>
 
-// Сравнение числа с его битами в обратном порядке
-int is_binary_palindrome(int num) {
-    int rest = num;
-    int reversed = 0;
+// Проверка двоичной записи на палиндром
+int palindrome(int n) {
+    int x=n;
+    int rev=0;
 
-    while (rest > 0) {
-        reversed = reversed * 2 + rest % 2;
-        rest /= 2;
+    while (x>0) {
+        rev=rev*2+x%2;
+        x/=2;
     }
 
-    return num == reversed;
+    return n==rev;
 }
 
 int main(void) {
-    int num;
+    int n;
 
-    if (scanf("%d", &num) != 1 || num < 0) {
+    if (scanf("%d", &n)!=1 || n<0) {
         return 1;
     }
 
-    puts(is_binary_palindrome(num) ? "Yes" : "No");
+    puts(palindrome(n) ? "Yes" : "No");
     return 0;
 }
