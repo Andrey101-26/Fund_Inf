@@ -1,6 +1,10 @@
+// Задание 27. Округлить вещественное число до ближайшего целого
+// побитовыми операциями над его машинным представлением.
+
 #include <stdio.h>
 #include <string.h>
 
+// Округляет число. Ровно половину округляет от нуля.
 float round_by_bits(float num) {
     unsigned int bits;
     memcpy(&bits, &num, sizeof num);
