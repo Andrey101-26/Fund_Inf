@@ -1,52 +1,120 @@
-// Вариант 13. Таблица значений sin(x) на [0, 1] по ряду Тейлора и math.h.
-// Отрезок делится на n частей. В таблице n+1 точка.
+// Вариант 13. Решить уравнения 13, 14 и 15 тремя методами.
+// Для каждого корня вывести табличное значение, оценку ошибки и число шагов.
 
 #include <math.h>
 #include <stdio.h>
 
-double epsilon(void) {
-    double e=1;
-    while (1.0+e/2>1.0) {
-        e/=2;
-    }
-    return e;
+typedef double (*Func)(double);
+const double eps=1e-8;
+
+double f13(double x) {
+    return x*tan(x)-1.0/3;
 }
 
-// Рекуррентная формула ряда
-double taylor(double x, double tol, int *steps) {
-    double term=x;
-    double sum=term;
-    *steps=1;
+double df13(double x) {
+    return tan(x)+x/(cos(x)*cos(x));
+}
 
-    while (fabs(term)>tol && *steps<100) {
-        int i=*steps;
-        term*=-x*x/((2*i)*(2*i+1));
-        sum+=term;
+// Усреднение для сходимости
+double phi13(double x) {
+    return (x+atan(1/(3*x)))/2;
+}
+
+// tg(x/2)-ctg(x/2)=-2*ctg(x)
+double f14(double x) {
+    return x-2*cos(x)/sin(x);
+}
+
+double df14(double x) {
+    return 1+2/(sin(x)*sin(x));
+}
+
+double phi14(double x) {
+    return (x+atan(2/x))/2;
+}
+
+double phi15(double x) {
+    return 0.4+atan(sqrt(x));
+}
+
+double f15(double x) {
+    return phi15(x)-x;
+}
+
+double df15(double x) {
+    return 1/(2*sqrt(x)*(1+x))-1;
+}
+
+double bisect(Func f, double a, double b, int *steps) {
+    *steps=0;
+    while (b-a>=eps) {
+        double x=(a+b)/2;
         (*steps)++;
+        if (f(x)==0) {
+            return x;
+        }
+        if (f(a)*f(x)>0) {
+            a=x;
+        } else {
+            b=x;
+        }
     }
-    return sum;
+    return (a+b)/2;
 }
 
-void table(int n, double tol) {
-    printf("%12s %22s %22s %10s\n", "x", "Taylor", "sin(x)", "Steps");
-    for (long long i=0; i<=n; i++) {
-        double x=(double)i/n;
-        int steps;
-        double y=taylor(x, tol, &steps);
-        printf("%12.10f %22.17g %22.17g %10d\n", x, y, sin(x), steps);
+double iterate(Func phi, double x, int *steps) {
+    for (*steps=1; *steps<=100; (*steps)++) {
+        double next=phi(x);
+        if (fabs(next-x)<eps) {
+            return next;
+        }
+        x=next;
     }
+    return NAN;
+}
+
+double newton(Func f, Func df, double x, int *steps) {
+    for (*steps=1; *steps<=100; (*steps)++) {
+        double slope=df(x);
+        if (slope==0) {
+            return NAN;
+        }
+        double next=x-f(x)/slope;
+        if (fabs(next-x)<eps) {
+            return next;
+        }
+        x=next;
+    }
+    return NAN;
+}
+
+void print_row(int n, const char *method, double x, double ref, double error, int steps) {
+    if (!isfinite(x)) {
+        printf("%d %s: no convergence\n", n, method);
+        return;
+    }
+    printf("%2d  %-10s  %.16f  %.4f  %.3e  %d\n", n, method, x, ref, error, steps);
+}
+
+// Оценка ошибки по теореме Лагранжа
+void solve(int n, Func f, Func df, Func phi, double a, double b, double ref, double m) {
+    int steps;
+    double mid=(a+b)/2;
+    double x=bisect(f, a, b, &steps);
+    print_row(n, "Bisection", x, ref, fabs(f(x))/m, steps);
+
+    x=iterate(phi, mid, &steps);
+    print_row(n, "Iteration", x, ref, fabs(f(x))/m, steps);
+
+    x=newton(f, df, mid, &steps);
+    print_row(n, "Newton", x, ref, fabs(f(x))/m, steps);
 }
 
 int main(void) {
-    int n;
-    if (scanf("%d", &n)!=1 || n<=0) {
-        return 1;
-    }
-
-    double eps=epsilon();
-    // k=100: проверка на 10001 точке, до 9 членов, ошибка <4e-16
-    double k=100;
-    printf("eps=%g k=%g\n", eps, k);
-    table(n, eps*k);
+    printf("eps=%g\n", eps);
+    puts("No  Method      Root                Table   Error est  Steps");
+    solve(13, f13, df13, phi13, 0.2, 1, 0.5472, 0.4);
+    solve(14, f14, df14, phi14, 1, 2, 1.0769, 3);
+    solve(15, f15, df15, phi15, 1, 2, 1.2388, 0.75);
     return 0;
 }
