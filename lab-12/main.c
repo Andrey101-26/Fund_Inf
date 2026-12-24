@@ -60,7 +60,7 @@ int read_person(FILE *file, Person *p, long long today) {
     return 1;
 }
 
-// Вставляем сразу на нужное место, возраст убывает.
+// Вставка по убыванию возраста
 int add(List *l, Person p) {
     allocator_block block=NULL;
     if (allocator_malloc(l->manager, sizeof(Node), &block)) {

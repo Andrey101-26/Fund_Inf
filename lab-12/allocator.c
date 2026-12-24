@@ -37,7 +37,7 @@ static Tag read_tag(const unsigned char *p) {
     return t;
 }
 
-// Размер блока и состояние записываются с обеих сторон.
+// Заголовок и дескриптор в конце блока
 static void write_tags(unsigned char *p, size_t size, int busy) {
     Tag t={size, busy};
     memcpy(p, &t, sizeof(t));
@@ -126,7 +126,7 @@ int allocator_malloc(allocator_context context, size_t block_size,
     Tag t=read_tag(p);
     size_t size=PAD(block_size);
 
-    // Делим блок, только если остатка хватает на ещё один блок.
+    // Остаток должен вместить два дескриптора и данные
     if (size<=t.size && t.size-size>2*TAG_SIZE) {
         write_tags(p, size, 1);
         write_tags(p+2*TAG_SIZE+size, t.size-size-2*TAG_SIZE, 0);
@@ -147,7 +147,7 @@ int allocator_free(allocator_context context, allocator_block *to_deallocate) {
     unsigned char *end=first+m->span;
     unsigned char *p=first;
 
-    // Ищем точный адрес занятого блока в данном менеджере.
+    // Проверка принадлежности блока менеджеру
     while (p<end && p+TAG_SIZE!=*to_deallocate) {
         p=next(p, read_tag(p));
     }
@@ -169,7 +169,7 @@ int allocator_free(allocator_context context, allocator_block *to_deallocate) {
         }
     }
 
-    // Дескриптор слева находится перед заголовком текущего блока.
+    // Левый сосед по дескриптору
     if (p!=first) {
         Tag l=read_tag(p-TAG_SIZE);
         if (!l.busy) {
