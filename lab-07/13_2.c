@@ -14,7 +14,6 @@ int read_matrix(int *a, size_t n) {
     return 1;
 }
 
-// Максимум нижнего треугольника
 int lower_max(const int *a, size_t n) {
     int max=a[0];
     for (size_t i=0; i<n; i++) {

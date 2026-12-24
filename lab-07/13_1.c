@@ -13,7 +13,17 @@ int read_matrix(int *a, size_t n) {
     return 1;
 }
 
-// Первая диагональ идёт из правого верхнего угла в левый нижний
+// Диагональ, параллельная побочной
+void diagonal(const int *a, size_t n, size_t d, size_t shift, int rev) {
+    size_t len=n-d;
+    for (size_t k=0; k<len; k++) {
+        size_t j=rev ? len-1-k : k;
+        size_t i=len-1-j;
+        printf(" %d", a[(i+shift)*n+j+shift]);
+    }
+}
+
+// Обход начинается с побочной диагонали
 void print_diagonals(const int *a, size_t n) {
     for (size_t i=0; i<n; i++) {
         if (i>0) {
@@ -23,15 +33,12 @@ void print_diagonals(const int *a, size_t n) {
     }
 
     for (size_t d=1; d<n; d++) {
-        size_t len=n-d;
-        // На каждой паре диагоналей меняем направление
-        for (size_t side=0; side<2; side++) {
-            size_t shift=side==d%2 ? d : 0;
-            for (size_t k=0; k<len; k++) {
-                size_t j=d%2 ? k : len-1-k;
-                size_t i=len-1-j;
-                printf(" %d", a[(i+shift)*n+(j+shift)]);
-            }
+        if (d%2==1) {
+            diagonal(a, n, d, 0, 0);
+            diagonal(a, n, d, d, 0);
+        } else {
+            diagonal(a, n, d, d, 1);
+            diagonal(a, n, d, 0, 1);
         }
     }
     putchar('\n');
