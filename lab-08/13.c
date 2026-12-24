@@ -12,7 +12,7 @@ double epsilon(void) {
     return e;
 }
 
-// Следующий член ряда получаем из предыдущего, без факториала.
+// Рекуррентная формула ряда
 double taylor(double x, double tol, int *steps) {
     double term=x;
     double sum=term;
@@ -44,7 +44,7 @@ int main(void) {
     }
 
     double eps=epsilon();
-    // Проверка на 10001 точке: k=100, до 9 членов, разница с sin < 4e-16.
+    // k=100: проверка на 10001 точке, до 9 членов, ошибка <4e-16
     double k=100;
     printf("eps=%g k=%g\n", eps, k);
     table(n, eps*k);
