@@ -23,6 +23,11 @@ typedef struct {
     long long total;
 } Client;
 
+typedef struct {
+    Client *a;
+    size_t n;
+} Clients;
+
 // Секунды от начала суток
 int seconds(const char *s) {
     int h, m, sec;
@@ -140,25 +145,25 @@ int read_client(FILE *file, Client *c) {
     return 1;
 }
 
-int load_clients(FILE *file, Client **a, size_t *n) {
+int load_clients(FILE *file, Clients *db) {
     size_t cap=0;
     int id, status;
     while ((status=fscanf(file, "%d ", &id))==1) {
-        if (*n==cap) {
+        if (db->n==cap) {
             if (cap>SIZE_MAX/sizeof(Client)/2) {
                 return 0;
             }
             cap=cap==0 ? 4 : cap*2;
-            Client *p=realloc(*a, cap*sizeof(Client));
+            Client *p=realloc(db->a, cap*sizeof(Client));
             if (!p) {
                 return 0;
             }
-            *a=p;
+            db->a=p;
         }
-        Client *c=&(*a)[*n];
+        Client *c=&db->a[db->n];
         *c=(Client){0};
         c->id=id;
-        (*n)++;
+        db->n++;
         if (!read_client(file, c)) {
             return 0;
         }
@@ -228,9 +233,10 @@ int main(int argc, char **argv) {
         return 1;
     }
 
-    Client *a=NULL;
-    size_t n=0;
-    int ok=load_clients(file, &a, &n);
+    Clients db={0};
+    int ok=load_clients(file, &db);
+    Client *a=db.a;
+    size_t n=db.n;
     fclose(file);
     if (!ok) {
         puts("Cannot read data");
