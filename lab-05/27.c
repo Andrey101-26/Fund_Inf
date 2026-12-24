@@ -4,7 +4,7 @@
 #include <stdio.h>
 #include <string.h>
 
-// Половины округляем от нуля
+// Округление половин от нуля
 float round_bits(float x) {
     unsigned int bits;
     memcpy(&bits, &x, sizeof x);

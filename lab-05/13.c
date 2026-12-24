@@ -2,7 +2,6 @@
 
 #include <stdio.h>
 
-// Проверка двоичной записи на палиндром
 int palindrome(int n) {
     int x=n;
     int rev=0;
