@@ -23,7 +23,7 @@ typedef struct {
     long long total;
 } Client;
 
-// Время в секундах от начала суток.
+// Секунды от начала суток
 int seconds(const char *s) {
     int h, m, sec;
     char extra;
@@ -34,7 +34,7 @@ int seconds(const char *s) {
     return h*3600+m*60+sec;
 }
 
-// Суммы храним в копейках, чтобы сравнивать их без ошибки округления.
+// Перевод суммы в копейки
 int money(const char *s, long long *amount) {
     char *end;
     errno=0;
@@ -174,7 +174,7 @@ void free_clients(Client *a, size_t n) {
     free(a);
 }
 
-// Учитываем обе границы периода, в том числе переход через полночь.
+// Период может переходить через полночь
 int in_period(int time, int from, int to) {
     if (from<=to) {
         return time>=from && time<=to;
