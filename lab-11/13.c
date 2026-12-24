@@ -46,7 +46,7 @@ int add(List *l, int key, char value) {
     return 1;
 }
 
-// Удаление первого элемента с заданным ключом.
+// Удаление первого совпадения
 int erase(List *l, int key) {
     if (empty(l)) {
         return 0;
@@ -143,7 +143,7 @@ int sorted(const List *l) {
     return 1;
 }
 
-// Пузырьковая сортировка по ключу, последнюю пару через границу кольца не сравниваем.
+// Сортировка пузырьком без сравнения хвоста с началом кольца
 void sort(List *l) {
     if (empty(l)) {
         return;
