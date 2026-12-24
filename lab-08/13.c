@@ -22,7 +22,7 @@ double phi13(double x) {
 
 // tg(x/2)-ctg(x/2)=-2*ctg(x)
 double f14(double x) {
-    return x-2/tan(x);
+    return x-2*cos(x)/sin(x);
 }
 
 double df14(double x) {
@@ -79,7 +79,8 @@ double iterate(Func phi, double x, int *steps) {
 
 // Для №13 проверяем сходимость на [0.5, 0.6]: f меняет знак,
 // |f|<0.08, f'>1, 0<f''<5. Стартуем справа, с x=0.6.
-// Для №14 |f|<3, |f''|<2.9, f'>=3 на [1, 2].
+// №14: на [1, pi/2] |f|<1.6, |f''|<3.7.
+// На [pi/2, 2] |f|<3, |f''|<2.3. Везде f'>=3.
 // Для №15 |f|<1, |f''|<=0.25, |f'|>=0.75 на [1, 2].
 // Во всех случаях |f*f''|<(f')².
 double newton(Func f, Func df, double x, int *steps) {
