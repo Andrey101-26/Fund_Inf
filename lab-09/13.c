@@ -15,7 +15,7 @@ double df13(double x) {
     return tan(x)+x/(cos(x)*cos(x));
 }
 
-// Усредняем с x, иначе модуль производной при x=0.2 больше единицы.
+// Усреднение для сходимости
 double phi13(double x) {
     return (x+atan(1/(3*x)))/2;
 }
@@ -62,10 +62,6 @@ double bisect(Func f, double a, double b, int *steps) {
     return (a+b)/2;
 }
 
-// Все три phi оставляют x на заданном отрезке.
-// 13: phi'=(1-3/(1+9x²))/2, |phi'|<0.61.
-// 14: phi'=(1-2/(4+x²))/2, |phi'|<=0.375.
-// 15: phi'=1/(2*sqrt(x)*(1+x)), |phi'|<=0.25.
 double iterate(Func phi, double x, int *steps) {
     for (*steps=1; *steps<=100; (*steps)++) {
         double next=phi(x);
@@ -77,12 +73,6 @@ double iterate(Func phi, double x, int *steps) {
     return NAN;
 }
 
-// Для №13 проверяем сходимость на [0.5, 0.6]: f меняет знак,
-// |f|<0.08, f'>1, 0<f''<5. Стартуем справа, с x=0.6.
-// №14: на [1, pi/2] |f|<1.6, |f''|<3.7.
-// На [pi/2, 2] |f|<3, |f''|<2.3. Везде f'>=3.
-// Для №15 |f|<1, |f''|<=0.25, |f'|>=0.75 на [1, 2].
-// Во всех случаях |f*f''|<(f')².
 double newton(Func f, Func df, double x, int *steps) {
     for (*steps=1; *steps<=100; (*steps)++) {
         double slope=df(x);
@@ -106,7 +96,7 @@ void print_row(int n, const char *method, double x, double ref, double error, in
     printf("%2d  %-10s  %.16f  %.4f  %.3e  %d\n", n, method, x, ref, error, steps);
 }
 
-// По теореме Лагранжа ошибка не больше |f(x)|/m, где |f'|>=m.
+// Оценка ошибки по теореме Лагранжа
 void solve(int n, Func f, Func df, Func phi, double a, double b, double ref, double m) {
     int steps;
     double mid=(a+b)/2;
