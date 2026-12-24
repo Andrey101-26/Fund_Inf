@@ -69,26 +69,38 @@ int add(List *l, Person p) {
     Node *node=block;
     node->person=p;
 
-    Node **cur=&l->first;
-    while (*cur && (*cur)->person.age>=p.age) {
-        cur=&(*cur)->next;
+    Node *prev=NULL;
+    Node *cur=l->first;
+    while (cur && cur->person.age>=p.age) {
+        prev=cur;
+        cur=cur->next;
     }
-    node->next=*cur;
-    *cur=node;
+    node->next=cur;
+    if (prev) {
+        prev->next=node;
+    } else {
+        l->first=node;
+    }
     return 0;
 }
 
 void remove_id(List *l, size_t id) {
-    Node **cur=&l->first;
-    while (*cur) {
-        Node *node=*cur;
-        if (node->person.id==id) {
-            *cur=node->next;
-            allocator_block block=node;
+    Node *prev=NULL;
+    Node *p=l->first;
+    while (p) {
+        Node *next=p->next;
+        if (p->person.id==id) {
+            if (prev) {
+                prev->next=next;
+            } else {
+                l->first=next;
+            }
+            allocator_block block=p;
             allocator_free(l->manager, &block);
         } else {
-            cur=&node->next;
+            prev=p;
         }
+        p=next;
     }
 }
 
