@@ -220,7 +220,7 @@ jobs:
               out = clean(receive(prompt))
               if "Stopped" not in out:
                   raise RuntimeError(out)
-              print("Нажать Ctrl+Z.\n"+out)
+              print("Нажать Ctrl+Z.\n"+out.removeprefix("sleep 60\n"))
               cmd("jobs", "Stopped")
               cmd("jobs -s", "Stopped")
               cmd("bg %1", "sleep 60")
@@ -232,12 +232,13 @@ jobs:
               time.sleep(0.35)
               write(b"\x03")
               out=clean(receive(prompt))
-              print("Нажать Ctrl+C.\n"+out)
+              print("Нажать Ctrl+C.\n"+out.removeprefix("fg %1\n"))
               cmd('echo "$?"', "^130$")
 
               cmd("sleep 60 &")
               cmd("pid=$!")
               cmd('kill -STOP "$pid"')
+              cmd("sleep 0.2")
               cmd("jobs -s", "Stopped")
               cmd('kill -9 "$pid"')
               cmd('wait "$pid"; echo "$?"', "^137$")
