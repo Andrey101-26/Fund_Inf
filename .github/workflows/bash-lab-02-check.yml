@@ -241,11 +241,11 @@ jobs:
               cmd("sleep 0.2")
               cmd("jobs -s", "Stopped")
               cmd('kill -9 "$pid"')
-              cmd('wait "$pid"; echo "$?"', "^137$")
+              cmd('wait -f "$pid"; echo "$?"', "^137$")
               cmd("sleep 60 &")
               cmd("pid=$!")
               cmd('kill "$pid"')
-              cmd('wait "$pid"; echo "$?"', "^143$")
+              cmd('wait -f "$pid"; echo "$?"', "^143$")
 
               heading("8. Переменные и подстановки")
               commands(r"""
