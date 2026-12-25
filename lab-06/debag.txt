@@ -1,0 +1,101 @@
+recur_1.c
+
+(gdb) break main
+Breakpoint 1 at 0x140001678: file recur_1.c, line 10.
+(gdb) run
+[New Thread 17172.0xf18]
+
+Thread 1 hit Breakpoint 1, main () at recur_1.c:10
+10	    rec(5);
+(gdb) list
+5	    }
+6	    return rec(n-1);
+7	}
+8	
+9	int main(void) {
+10	    rec(5);
+11	    return 0;
+12	}
+(gdb) step
+rec (n=5) at recur_1.c:3
+3	    if (n==1) {
+(gdb) print n
+$1 = 5
+(gdb) next
+6	    return rec(n-1);
+(gdb) step
+rec (n=4) at recur_1.c:3
+3	    if (n==1) {
+(gdb) bt
+#0  rec (n=4) at recur_1.c:3
+#1  0x00007ff7106e1665 in rec (n=5) at recur_1.c:6
+#2  0x00007ff7106e1682 in main () at recur_1.c:10
+(gdb) break rec if n == 1
+Breakpoint 2 at 0x7ff7106e164b: file recur_1.c, line 3.
+(gdb) continue
+
+Thread 1 hit Breakpoint 2, rec (n=1) at recur_1.c:3
+3	    if (n==1) {
+(gdb) bt
+#0  rec (n=1) at recur_1.c:3
+#1  0x00007ff7106e1665 in rec (n=2) at recur_1.c:6
+#2  0x00007ff7106e1665 in rec (n=3) at recur_1.c:6
+#3  0x00007ff7106e1665 in rec (n=4) at recur_1.c:6
+#4  0x00007ff7106e1665 in rec (n=5) at recur_1.c:6
+#5  0x00007ff7106e1682 in main () at recur_1.c:10
+(gdb) continue
+[Thread 17172.0xf18 exited with code 0]
+[Inferior 1 (process 17172) exited normally]
+
+recur_2.c
+
+(gdb) break rec_b if n == 0
+Breakpoint 1 at 0x140001676: file recur_2.c, line 12.
+(gdb) run
+[New Thread 17368.0x57a4]
+
+Thread 1 hit Breakpoint 1, rec_b (n=0) at recur_2.c:12
+12	    if (n==0) {
+(gdb) bt
+#0  rec_b (n=0) at recur_2.c:12
+#1  0x00007ff79cdf1665 in rec_a (n=1) at recur_2.c:8
+#2  0x00007ff79cdf1690 in rec_b (n=2) at recur_2.c:15
+#3  0x00007ff79cdf1665 in rec_a (n=3) at recur_2.c:8
+#4  0x00007ff79cdf1690 in rec_b (n=4) at recur_2.c:15
+#5  0x00007ff79cdf1665 in rec_a (n=5) at recur_2.c:8
+#6  0x00007ff79cdf16ad in main () at recur_2.c:19
+(gdb) continue
+[Thread 17368.0x57a4 exited with code 0]
+[Inferior 1 (process 17368) exited normally]
+
+recur_3.c
+
+(gdb) break end
+Breakpoint 1 at 0x14000164b: file recur_3.c, line 3.
+(gdb) run
+[New Thread 12848.0x5910]
+
+Thread 1 hit Breakpoint 1, end (n=5) at recur_3.c:3
+3	    if (n==1) {
+(gdb) continue
+
+Thread 1 hit Breakpoint 1, end (n=5) at recur_3.c:3
+3	    if (n==1) {
+(gdb) continue
+
+Thread 1 hit Breakpoint 1, end (n=5) at recur_3.c:3
+3	    if (n==1) {
+(gdb) bt
+#0  end (n=5) at recur_3.c:3
+#1  0x00007ff688af1662 in end (n=5) at recur_3.c:6
+#2  0x00007ff688af1662 in end (n=5) at recur_3.c:6
+#3  0x00007ff688af167f in main () at recur_3.c:10
+(gdb) print n
+$1 = 5
+(gdb) set var n = 1
+(gdb) print n
+$2 = 1
+(gdb) continue
+[Thread 12848.0x5910 exited with code 0]
+[Inferior 1 (process 12848) exited normally]
+

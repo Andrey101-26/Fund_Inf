@@ -1,0 +1,4 @@
+gcc main.o main.o -o lab.exe 
+ld.exe: main.o:main.c:(.text+0x0): multiple definition of `w'; main.o:main.c:(.text+0x0): first defined here
+ld.exe: main.o:main.c:(.text+0xb): multiple definition of `main'; main.o:main.c:(.text+0xb): first defined here
+collect2.exe: error: ld returned 1 exit status
