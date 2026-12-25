@@ -1,0 +1,272 @@
+name: Bash lab 2 terminal
+on:
+  push:
+    branches: [lab-02-check]
+permissions: {}
+jobs:
+  terminal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Nano
+        run: command -v nano || (sudo apt-get update -qq && sudo apt-get install -y -qq nano)
+      - name: Bash transcript
+        shell: bash
+        run: |
+          python3 -u - <<'PY'
+          import os
+          import pty
+          import re
+          import select
+          import tempfile
+          import time
+
+          prompt = b"LAB-BASH> "
+          root = tempfile.mkdtemp(prefix="bash-lab-")
+          env = dict(os.environ, HOME=root, HISTFILE="/dev/null", PS1=prompt.decode(), PS2="", TERM="xterm", LC_ALL="C.UTF-8")
+          child, fd = pty.fork()
+          if child == 0:
+              os.chdir(root)
+              os.execvpe("bash", ["bash", "--noprofile", "--norc", "-i"], env)
+
+          def receive(marker, timeout=8):
+              data = b""
+              until = time.monotonic()+timeout
+              while marker not in data:
+                  remaining = until-time.monotonic()
+                  if remaining <= 0 or not select.select([fd], [], [], max(0, remaining))[0]:
+                      raise RuntimeError(f"Waiting for {marker!r}: {data[-1000:]!r}")
+                  block = os.read(fd, 65536)
+                  if not block:
+                      raise RuntimeError("Terminal closed")
+                  data += block
+              return data
+
+          def write(value):
+              os.write(fd, value if isinstance(value, bytes) else value.encode())
+
+          def clean(data):
+              data = re.sub(rb"\x1b\[[0-?]*[ -/]*[@-~]", b"", data)
+              return data.replace(b"\r", b"").replace(prompt,b"").decode("utf-8", "replace").strip("\n")
+
+          def heading(title):
+              print("\n"+title, flush=True)
+
+          def cmd(command, check=None):
+              write(command+"\n")
+              output = clean(receive(prompt))
+              rows = output.splitlines()
+              if rows and rows[0].strip()==command:
+                  output = "\n".join(rows[1:])
+              print("$ "+command)
+              if output:
+                  print(output)
+              if check and not re.search(check,output,re.M):
+                  raise RuntimeError(f"{command}: expected {check!r}, got {output!r}")
+              return output
+
+          def commands(text):
+              for line in text.strip().splitlines():
+                  cmd(line)
+
+          try:
+              receive(prompt)
+              write("bind 'set enable-bracketed-paste off'\n")
+              receive(prompt)
+              print("Лабораторная работа №2. Bash")
+              print("Вывод терминала Linux. Все примеры выполнены во временной папке.")
+              cmd("bash --version | head -n 1", "GNU bash")
+
+              heading("1. Навигация, файлы и каталоги")
+              commands(r"""
+          pwd
+          pwd -L
+          pwd -P
+          mkdir data
+          mkdir -p data/sub/deep
+          mkdir -v empty
+          cd data
+          cd sub
+          cd ..
+          cd -
+          cd -P ..
+          cd
+          touch data/a.txt data/b.txt
+          touch data/.hidden
+          touch -t 202612120101 data/a.txt
+          touch -r data/a.txt data/b.txt
+          touch -a data/a.txt
+          touch -m data/b.txt
+          touch -c data/absent.txt
+          ls
+          ls -a data
+          ls -lh data
+          ls -ltr data
+          ls -R data
+          ls -d data/ data/sub/
+          cp data/a.txt data/c.txt
+          cp -p data/b.txt data/d.txt
+          cp -rv data copy
+          printf 'n\n' | cp -i data/a.txt data/b.txt
+          mv -v data/c.txt data/moved.txt
+          mv data/moved.txt data/sub/
+          printf 'n\n' | mv -i data/d.txt data/b.txt
+          mv -n data/d.txt data/b.txt
+          rm data/d.txt
+          rm -f absent.txt
+          printf 'y\n' | rm -i data/b.txt
+          rm -rv copy
+          rmdir empty
+          rmdir data/sub/deep
+          mkdir -p spare/sub
+          rmdir -p spare/sub
+          """)
+              print("$ nano note.txt")
+              write("nano note.txt\n")
+              receive(b"GNU nano")
+              write(b"Bash lab\n\x0f")
+              receive(b"File Name to Write")
+              write(b"\n")
+              receive(b"Wrote ")
+              write(b"\x18")
+              receive(prompt)
+              print("В nano: написать Bash lab, Ctrl+O, Enter, Ctrl+X.")
+              cmd("cat note.txt", "^Bash lab$")
+
+              heading("2. Метасимволы и раскрытие скобок")
+              commands(r"""
+          mkdir glob
+          cd glob
+          touch a.txt b.txt c.txt d.txt 1.txt ab.txt
+          printf '%s\n' *.txt
+          printf '%s\n' ?.txt
+          printf '%s\n' [abc].txt
+          printf '%s\n' [0-9a-z].txt
+          printf '%s\n' [!abc].txt
+          printf '%s\n' {a,b,cd}
+          printf '%s\n' {1..5}
+          printf '%s\n' {5..1}
+          printf '%s\n' {1..9..2}
+          printf '%s\n' {1..100} | wc -l
+          printf '%s\n' '*.txt'
+          cd ..
+          """)
+
+              heading("3. Успех и ошибка команды")
+              commands(r"""
+          true; echo "$?"
+          false; echo "$?"
+          printf '%s\n' "$0"
+          true && echo success
+          false && echo skipped
+          false || echo fallback
+          true || echo skipped
+          ls note.txt && echo found
+          ls missing.txt || echo missing
+          """)
+
+              heading("4. Перенаправление ввода и вывода")
+              commands(r"""
+          printf 'first\n' > out.txt
+          printf 'second\n' >> out.txt
+          cat < out.txt
+          ls missing.txt 2> err.txt
+          ls absent.txt 2>> err.txt
+          cat err.txt
+          ls note.txt missing.txt > both.txt 2>&1
+          cat both.txt
+          ls note.txt missing.txt > found.txt 2> missing.log
+          cat found.txt
+          cat missing.log
+          cat <<< 'here string'
+          """)
+              write("cat <<EOF\nhere document\nEOF\n")
+              here=clean(receive(prompt))
+              print("$ cat <<EOF\nhere document\nEOF")
+              rows=here.splitlines()
+              if not rows or rows[-1]!="here document":
+                  raise RuntimeError(here)
+              print(rows[-1])
+
+              heading("5. Конвейеры")
+              cmd("printf 'pear\\napple\\npear\\n' | sort | uniq -c")
+              cmd("printf 'cat\\ndog\\ncat\\n' | grep cat | wc -l", "^2$")
+              cmd("ls missing.txt |& wc -l", "^1$")
+
+              heading("6. Права доступа")
+              commands(r"""
+          touch rights.sh
+          chmod 644 rights.sh
+          stat -c '%a %A %n' rights.sh
+          chmod u+x rights.sh
+          stat -c '%a %A %n' rights.sh
+          chmod g+w rights.sh
+          stat -c '%a %A %n' rights.sh
+          chmod o-r rights.sh
+          stat -c '%a %A %n' rights.sh
+          chmod a=r rights.sh
+          stat -c '%a %A %n' rights.sh
+          chmod 600 rights.sh
+          stat -c '%a %A %n' rights.sh
+          chmod 755 rights.sh
+          stat -c '%a %A %n' rights.sh
+          """)
+
+              heading("7. Управление процессами")
+              print("$ sleep 60")
+              write("sleep 60\n")
+              time.sleep(0.35)
+              write(b"\x1a")
+              out = clean(receive(prompt))
+              if "Stopped" not in out:
+                  raise RuntimeError(out)
+              print("Нажать Ctrl+Z.\n"+out)
+              cmd("jobs", "Stopped")
+              cmd("jobs -s", "Stopped")
+              cmd("bg %1", "sleep 60")
+              cmd("jobs -l", "Running")
+              cmd("jobs -r", "Running")
+              cmd("ps -e | grep '[s]leep'", "sleep")
+              print("$ fg %1")
+              write("fg %1\n")
+              time.sleep(0.35)
+              write(b"\x03")
+              out=clean(receive(prompt))
+              print("Нажать Ctrl+C.\n"+out)
+              cmd('echo "$?"', "^130$")
+
+              cmd("sleep 60 &")
+              cmd("pid=$!")
+              cmd('kill -STOP "$pid"')
+              cmd("jobs -s", "Stopped")
+              cmd('kill -9 "$pid"')
+              cmd('wait "$pid"; echo "$?"', "^137$")
+              cmd("sleep 60 &")
+              cmd("pid=$!")
+              cmd('kill "$pid"')
+              cmd('wait "$pid"; echo "$?"', "^143$")
+
+              heading("8. Переменные и подстановки")
+              commands(r"""
+          t="15:20"
+          echo "$t"
+          echo "${t}"
+          echo "${t%:*}"
+          echo "${t#*:}"
+          echo "$t" "${t}h"
+          printf '%s\n' '$t'
+          echo "${missing:-пусто}"
+          folder=$(pwd)
+          echo "$folder"
+          echo "$(printf "%s" "hello")"
+          echo "$((15+20))"
+          echo "$$"
+          """)
+              print("\nКонец сеанса Bash.")
+          finally:
+              try:
+                  write(b"exit\n")
+              except OSError:
+                  pass
+              os.close(fd)
+          PY
