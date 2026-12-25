@@ -1,3 +1,0 @@
-gcc main.o -o lab.exe 
-ld.exe: main.o:main.c:(.text+0xe): undefined reference to `w'
-collect2.exe: error: ld returned 1 exit status

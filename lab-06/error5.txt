@@ -1,3 +1,0 @@
-gcc -c main.s 
-main.s: Assembler messages:
-main.s:20: Error: no such instruction: `no_such_instruction'

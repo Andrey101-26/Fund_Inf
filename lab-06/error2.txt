@@ -1,9 +1,0 @@
-gcc -E main.c 
-main.c:1:10: fatal error: head.h: No such file or directory
-    1 | #include "head.h"
-      |          ^~~~~~~~
-compilation terminated.
-# 0 "main.c"
-# 0 "<built-in>"
-# 0 "<command-line>"
-# 1 "main.c"

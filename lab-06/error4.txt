@@ -1,6 +1,0 @@
-gcc -S main.c 
-main.c: In function 'w':
-main.c:4:12: error: 'z' undeclared (first use in this function)
-    4 |     return z;
-      |            ^
-main.c:4:12: note: each undeclared identifier is reported only once for each function it appears in

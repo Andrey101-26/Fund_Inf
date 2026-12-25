@@ -1,0 +1,70 @@
+Ошибка 1. Препроцессор. Неверная запись #include
+
+gcc -E main.c 
+# 0 "main.c"
+# 0 "<built-in>"
+# 0 "<command-line>"
+# 1 "main.c"
+
+
+int w(void) {
+    return 0;
+}
+
+int main(void) {
+    return w();
+}
+main.c:1:10: error: '#include' expects '"FILENAME"' or '<FILENAME>'
+    1 | #include head.h
+      |          ^~~~
+
+Ошибка 2. Препроцессор. Заголовок не найден
+
+gcc -E main.c 
+main.c:1:10: fatal error: head.h: No such file or directory
+    1 | #include "head.h"
+      |          ^~~~~~~~
+compilation terminated.
+# 0 "main.c"
+# 0 "<built-in>"
+# 0 "<command-line>"
+# 1 "main.c"
+
+Ошибка 3. Компилятор. Пропущена точка с запятой
+
+gcc -S main.c 
+main.c: In function 'w':
+main.c:4:13: error: expected ';' before '}' token
+    4 |     return 0
+      |             ^
+      |             ;
+    5 | }
+      | ~
+
+Ошибка 4. Компилятор. Необъявленная переменная
+
+gcc -S main.c 
+main.c: In function 'w':
+main.c:4:12: error: 'z' undeclared (first use in this function)
+    4 |     return z;
+      |            ^
+main.c:4:12: note: each undeclared identifier is reported only once for each function it appears in
+
+Ошибка 5. Ассемблер. Неизвестная инструкция
+
+gcc -c main.s 
+main.s: Assembler messages:
+main.s:20: Error: no such instruction: `no_such_instruction'
+
+Ошибка 6. Компоновщик. Повторное определение
+
+gcc main.o main.o -o lab.exe 
+ld.exe: main.o:main.c:(.text+0x0): multiple definition of `w'; main.o:main.c:(.text+0x0): first defined here
+ld.exe: main.o:main.c:(.text+0xb): multiple definition of `main'; main.o:main.c:(.text+0xb): first defined here
+collect2.exe: error: ld returned 1 exit status
+
+Ошибка 7. Компоновщик. Нет определения функции w
+
+gcc main.o -o lab.exe 
+ld.exe: main.o:main.c:(.text+0xe): undefined reference to `w'
+collect2.exe: error: ld returned 1 exit status
