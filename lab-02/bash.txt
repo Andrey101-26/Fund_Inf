@@ -1,0 +1,304 @@
+Лабораторная работа №2. Bash
+Вывод терминала Linux. Все примеры выполнены во временной папке.
+$ bash --version | head -n 1
+GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)
+
+1. Навигация, файлы и каталоги
+$ pwd
+/tmp/bash-lab-upmvbc7h
+$ pwd -L
+/tmp/bash-lab-upmvbc7h
+$ pwd -P
+/tmp/bash-lab-upmvbc7h
+$ mkdir data
+$ mkdir -p data/sub/deep
+$ mkdir -v empty
+mkdir: created directory 'empty'
+$ cd data
+$ cd sub
+$ cd ..
+$ cd -
+/tmp/bash-lab-upmvbc7h/data/sub
+$ cd -P ..
+$ cd
+$ touch data/a.txt data/b.txt
+$ touch data/.hidden
+$ touch -t 202612120101 data/a.txt
+$ touch -r data/a.txt data/b.txt
+$ touch -a data/a.txt
+$ touch -m data/b.txt
+$ touch -c data/absent.txt
+$ ls
+data  empty
+$ ls -a data
+.  ..  .hidden	a.txt  b.txt  sub
+$ ls -lh data
+total 4.0K
+-rw-r--r-- 1 runner runner    0 Dec 12 01:01 a.txt
+-rw-r--r-- 1 runner runner    0 Dec 25 21:41 b.txt
+drwxr-xr-x 3 runner runner 4.0K Dec 25 21:41 sub
+$ ls -ltr data
+total 4
+-rw-r--r-- 1 runner runner    0 Dec 12 01:01 a.txt
+drwxr-xr-x 3 runner runner 4096 Dec 25 21:41 sub
+-rw-r--r-- 1 runner runner    0 Dec 25 21:41 b.txt
+$ ls -R data
+data:
+a.txt  b.txt  sub
+
+data/sub:
+deep
+
+data/sub/deep:
+$ ls -d data/ data/sub/
+data/  data/sub/
+$ cp data/a.txt data/c.txt
+$ cp -p data/b.txt data/d.txt
+$ cp -rv data copy
+'data' -> 'copy'
+'data/sub' -> 'copy/sub'
+'data/sub/deep' -> 'copy/sub/deep'
+'data/a.txt' -> 'copy/a.txt'
+'data/b.txt' -> 'copy/b.txt'
+'data/.hidden' -> 'copy/.hidden'
+'data/c.txt' -> 'copy/c.txt'
+'data/d.txt' -> 'copy/d.txt'
+$ printf 'n\n' | cp -i data/a.txt data/b.txt
+cp: overwrite 'data/b.txt'? 
+$ mv -v data/c.txt data/moved.txt
+renamed 'data/c.txt' -> 'data/moved.txt'
+$ mv data/moved.txt data/sub/
+$ printf 'n\n' | mv -i data/d.txt data/b.txt
+mv: overwrite 'data/b.txt'? 
+$ mv -n data/d.txt data/b.txt
+$ rm data/d.txt
+$ rm -f absent.txt
+$ printf 'y\n' | rm -i data/b.txt
+rm: remove regular empty file 'data/b.txt'? 
+$ rm -rv copy
+removed 'copy/c.txt'
+removed 'copy/b.txt'
+removed directory 'copy/sub/deep'
+removed directory 'copy/sub'
+removed 'copy/d.txt'
+removed 'copy/.hidden'
+removed 'copy/a.txt'
+removed directory 'copy'
+$ rmdir empty
+$ rmdir data/sub/deep
+$ mkdir -p spare/sub
+$ rmdir -p spare/sub
+$ nano note.txt
+В nano: написать Bash lab, Ctrl+O, Enter, Ctrl+X.
+$ cat note.txt
+Bash lab
+
+2. Метасимволы и раскрытие скобок
+$ mkdir glob
+$ cd glob
+$ touch a.txt b.txt c.txt d.txt 1.txt ab.txt
+$ printf '%s\n' *.txt
+1.txt
+a.txt
+ab.txt
+b.txt
+c.txt
+d.txt
+$ printf '%s\n' ?.txt
+1.txt
+a.txt
+b.txt
+c.txt
+d.txt
+$ printf '%s\n' [abc].txt
+a.txt
+b.txt
+c.txt
+$ printf '%s\n' [0-9a-z].txt
+1.txt
+a.txt
+b.txt
+c.txt
+d.txt
+$ printf '%s\n' [!abc].txt
+1.txt
+d.txt
+$ printf '%s\n' {a,b,cd}
+a
+b
+cd
+$ printf '%s\n' {1..5}
+1
+2
+3
+4
+5
+$ printf '%s\n' {5..1}
+5
+4
+3
+2
+1
+$ printf '%s\n' {1..9..2}
+1
+3
+5
+7
+9
+$ printf '%s\n' {1..100} | wc -l
+100
+$ printf '%s\n' '*.txt'
+*.txt
+$ cd ..
+
+3. Успех и ошибка команды
+$ true; echo "$?"
+0
+$ false; echo "$?"
+1
+$ printf '%s\n' "$0"
+bash
+$ true && echo success
+success
+$ false && echo skipped
+$ false || echo fallback
+fallback
+$ true || echo skipped
+$ ls note.txt && echo found
+note.txt
+found
+$ ls missing.txt || echo missing
+ls: cannot access 'missing.txt': No such file or directory
+missing
+
+4. Перенаправление ввода и вывода
+$ printf 'first\n' > out.txt
+$ printf 'second\n' >> out.txt
+$ cat < out.txt
+first
+second
+$ ls missing.txt 2> err.txt
+$ ls absent.txt 2>> err.txt
+$ cat err.txt
+ls: cannot access 'missing.txt': No such file or directory
+ls: cannot access 'absent.txt': No such file or directory
+$ ls note.txt missing.txt > both.txt 2>&1
+$ cat both.txt
+ls: cannot access 'missing.txt': No such file or directory
+note.txt
+$ ls note.txt missing.txt > found.txt 2> missing.log
+$ cat found.txt
+note.txt
+$ cat missing.log
+ls: cannot access 'missing.txt': No such file or directory
+$ cat <<< 'here string'
+here string
+$ cat <<EOF
+here document
+EOF
+here document
+
+5. Конвейеры
+$ printf 'pear\napple\npear\n' | sort | uniq -c
+      1 apple
+      2 pear
+$ printf 'cat\ndog\ncat\n' | grep cat | wc -l
+2
+$ ls missing.txt |& wc -l
+1
+
+6. Права доступа
+$ touch rights.sh
+$ chmod 644 rights.sh
+$ stat -c '%a %A %n' rights.sh
+644 -rw-r--r-- rights.sh
+$ chmod u+x rights.sh
+$ stat -c '%a %A %n' rights.sh
+744 -rwxr--r-- rights.sh
+$ chmod g+w rights.sh
+$ stat -c '%a %A %n' rights.sh
+764 -rwxrw-r-- rights.sh
+$ chmod o-r rights.sh
+$ stat -c '%a %A %n' rights.sh
+760 -rwxrw---- rights.sh
+$ chmod a=r rights.sh
+$ stat -c '%a %A %n' rights.sh
+444 -r--r--r-- rights.sh
+$ chmod 600 rights.sh
+$ stat -c '%a %A %n' rights.sh
+600 -rw------- rights.sh
+$ chmod 755 rights.sh
+$ stat -c '%a %A %n' rights.sh
+755 -rwxr-xr-x rights.sh
+
+7. Управление процессами
+$ sleep 60
+Нажать Ctrl+Z.
+^Z
+[1]+  Stopped                    sleep 60
+$ jobs
+[1]+  Stopped                    sleep 60
+$ jobs -s
+[1]+  Stopped                    sleep 60
+$ bg %1
+[1]+ sleep 60 &
+$ jobs -l
+[1]+  2392 Running                    sleep 60 &
+$ jobs -r
+[1]+  Running                    sleep 60 &
+$ ps -e | grep '[s]leep'
+   2392 pts/0    00:00:00 sleep
+$ fg %1
+Нажать Ctrl+C.
+sleep 60
+^C
+$ echo "$?"
+130
+$ sleep 60 &
+[1] 2395
+$ pid=$!
+$ kill -STOP "$pid"
+$ sleep 0.2
+
+[1]+  Stopped                    sleep 60
+$ jobs -s
+[1]+  Stopped                    sleep 60
+$ kill -9 "$pid"
+$ wait -f "$pid"; echo "$?"
+[1]+  Killed                     sleep 60
+137
+$ sleep 60 &
+[1] 2397
+$ pid=$!
+$ kill "$pid"
+$ wait -f "$pid"; echo "$?"
+[1]+  Terminated                 sleep 60
+143
+
+8. Переменные и подстановки
+$ t="15:20"
+$ echo "$t"
+15:20
+$ echo "${t}"
+15:20
+$ echo "${t%:*}"
+15
+$ echo "${t#*:}"
+20
+$ echo "$t" "${t}h"
+15:20 15:20h
+$ printf '%s\n' '$t'
+$t
+$ echo "${missing:-пусто}"
+пусто
+$ folder=$(pwd)
+$ echo "$folder"
+/tmp/bash-lab-upmvbc7h
+$ echo "$(printf "%s" "hello")"
+hello
+$ echo "$((15+20))"
+35
+$ echo "$$"
+2306
+
+Конец сеанса Bash.
