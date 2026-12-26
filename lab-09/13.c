@@ -44,7 +44,6 @@ int main(void) {
     }
 
     double eps=epsilon();
-    // k=100: проверка на 10001 точке, до 9 членов, ошибка <4e-16
     double k=100;
     printf("eps=%g k=%g\n", eps, k);
     table(n, eps*k);
