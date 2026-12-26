@@ -1,5 +1,5 @@
-Лабораторная работа №2. Bash
-Вывод терминала Linux. Все примеры выполнены во временной папке.
+Лаба 2. Bash
+Команды выполнены в Bash на Linux во временной папке.
 $ bash --version | head -n 1
 GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)
 
@@ -89,7 +89,7 @@ $ rmdir data/sub/deep
 $ mkdir -p spare/sub
 $ rmdir -p spare/sub
 $ nano note.txt
-В nano: написать Bash lab, Ctrl+O, Enter, Ctrl+X.
+Текст в nano записан через Ctrl+O и Enter. Выход через Ctrl+X.
 $ cat note.txt
 Bash lab
 
@@ -233,7 +233,6 @@ $ stat -c '%a %A %n' rights.sh
 
 7. Управление процессами
 $ sleep 60
-Нажать Ctrl+Z.
 ^Z
 [1]+  Stopped                    sleep 60
 $ jobs
@@ -249,7 +248,6 @@ $ jobs -r
 $ ps -e | grep '[s]leep'
    2392 pts/0    00:00:00 sleep
 $ fg %1
-Нажать Ctrl+C.
 sleep 60
 ^C
 $ echo "$?"
@@ -300,5 +298,3 @@ $ echo "$((15+20))"
 35
 $ echo "$$"
 2306
-
-Конец сеанса Bash.
