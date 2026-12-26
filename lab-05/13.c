@@ -7,8 +7,8 @@ int palindrome(int n) {
     int rev=0;
 
     while (x>0) {
-        rev=rev*2+x%2;
-        x/=2;
+        rev=(rev<<1)|(x&1);
+        x>>=1;
     }
 
     return n==rev;

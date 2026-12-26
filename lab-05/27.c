@@ -3,10 +3,11 @@
 
 #include <stdio.h>
 #include <string.h>
+#include <stdint.h>
 
 // Округление половин от нуля
 float round_bits(float x) {
-    unsigned int bits;
+    uint32_t bits;
     memcpy(&bits, &x, sizeof x);
 
     int exp=(int)((bits>>23)&255u)-127;
@@ -22,7 +23,7 @@ float round_bits(float x) {
     }
 
     int count=23-exp;
-    unsigned int half=(bits>>(count-1))&1u;
+    uint32_t half=(bits>>(count-1))&1u;
     bits=(bits>>count)<<count;
 
     if (half==1) {
