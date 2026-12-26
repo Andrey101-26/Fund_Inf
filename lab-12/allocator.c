@@ -53,13 +53,21 @@ int allocator_init(allocator_context init_context, allocator_context *to_init,
     size_t available_space_size, allocator_fit_mode initial_fit_mode) {
     if (!to_init || available_space_size==0 || !mode_ok(initial_fit_mode) ||
         available_space_size>SIZE_MAX-MANAGER_SIZE-2*TAG_SIZE ||
-        (init_context && (!allocate || !deallocate))) {
+        !allocate || !deallocate) {
         return 1;
     }
 
     size_t span=available_space_size+2*TAG_SIZE;
     size_t total=MANAGER_SIZE+span;
-    Manager *m=init_context ? allocate(init_context, total) : malloc(total);
+    allocator_block block=NULL;
+    if (init_context) {
+        if (allocator_malloc(init_context, total, &block)) {
+            return 1;
+        }
+    } else {
+        block=malloc(total);
+    }
+    Manager *m=block;
     if (!m) {
         return 1;
     }
@@ -80,7 +88,7 @@ int allocator_deinit(allocator_context *to_deinit) {
     }
     Manager *m=*to_deinit;
     if (m->parent) {
-        m->deallocate(m->parent, m);
+        return allocator_free(m->parent, to_deinit);
     } else {
         free(m);
     }
@@ -110,17 +118,14 @@ static unsigned char *find_block(Manager *m, size_t size) {
     return best;
 }
 
-int allocator_malloc(allocator_context context, size_t block_size,
-    allocator_block *result_target) {
-    if (!context || !result_target || block_size==0 ||
-        block_size>SIZE_MAX-ALIGN+1) {
-        return 1;
+void *boundary_allocate(void *buffer, size_t block_size) {
+    Manager *m=buffer;
+    if (!m || block_size==0 || block_size>SIZE_MAX-ALIGN+1) {
+        return NULL;
     }
-
-    Manager *m=context;
     unsigned char *p=find_block(m, block_size);
     if (!p) {
-        return 1;
+        return NULL;
     }
 
     Tag t=read_tag(p);
@@ -133,7 +138,20 @@ int allocator_malloc(allocator_context context, size_t block_size,
     } else {
         write_tags(p, t.size, 1);
     }
-    *result_target=p+TAG_SIZE;
+    return p+TAG_SIZE;
+}
+
+int allocator_malloc(allocator_context context, size_t block_size,
+    allocator_block *result_target) {
+    if (!context || !result_target || block_size==0) {
+        return 1;
+    }
+    Manager *m=context;
+    void *p=m->allocate(m, block_size);
+    if (!p) {
+        return 1;
+    }
+    *result_target=p;
     return 0;
 }
 
@@ -160,6 +178,18 @@ int allocator_free(allocator_context context, allocator_block *to_deallocate) {
         return 1;
     }
 
+    m->deallocate(m, *to_deallocate);
+    *to_deallocate=NULL;
+    return 0;
+}
+
+// Указатель уже проверен в allocator_free.
+void boundary_deallocate(void *buffer, void *to_deallocate) {
+    Manager *m=buffer;
+    unsigned char *first=start(m);
+    unsigned char *end=first+m->span;
+    unsigned char *p=(unsigned char *)to_deallocate-TAG_SIZE;
+    Tag t=read_tag(p);
     size_t size=t.size;
     unsigned char *right=next(p, t);
     if (right<end) {
@@ -179,8 +209,6 @@ int allocator_free(allocator_context context, allocator_block *to_deallocate) {
     }
 
     write_tags(p, size, 0);
-    *to_deallocate=NULL;
-    return 0;
 }
 
 int allocator_dump(allocator_context const custom_manager,

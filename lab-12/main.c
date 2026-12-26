@@ -212,7 +212,8 @@ int main(int argc, char **argv) {
         return 1;
     }
     List l={NULL, NULL, days(date->tm_mday, date->tm_mon+1, date->tm_year+1900)};
-    if (allocator_init(NULL, &l.manager, NULL, NULL, (size_t)size, mode)) {
+    if (allocator_init(NULL, &l.manager, boundary_allocate,
+        boundary_deallocate, (size_t)size, mode)) {
         puts("Cannot create manager");
         fclose(file);
         return 1;

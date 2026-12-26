@@ -20,6 +20,9 @@ typedef enum allocator_block_state {
 typedef void *allocator_context;
 typedef void *allocator_block;
 
+void *boundary_allocate(void *buffer, size_t block_size);
+void boundary_deallocate(void *buffer, void *to_deallocate);
+
 int allocator_init(allocator_context init_context, allocator_context *to_init,
     allocate_implementation allocate, deallocate_implementation deallocate,
     size_t available_space_size, allocator_fit_mode initial_fit_mode);
